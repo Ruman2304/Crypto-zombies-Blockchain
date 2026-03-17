@@ -9,6 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.2.7-rc.0/web3.min.js"></script>
   <script src="cryptozombies_abi.js"></script>
+  <script src="zombieDashboard.js"></script>
 
   <style>
     :root {
@@ -220,7 +221,7 @@
       overflow: hidden;
       animation: cardIn 0.4s ease both;
       transition: border-color 0.25s, box-shadow 0.25s;
-      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      clip-path: none;
     }
     @keyframes cardIn {
       from { opacity: 0; transform: translateY(20px); }
@@ -242,7 +243,27 @@
       to   { background-position: 200% 0%; }
     }
 
-    .zombie-inner { padding: 20px; }
+    .zombie-inner { padding: 20px; padding-bottom: 40px; }
+
+    .zombie-actions {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .delete-zombie-btn {
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 4px;
+      clip-path: none;
+    }
+
+    .delete-zombie-btn:hover {
+      background: #cc0000;
+    }
 
     .zombie-card.selected {
   border-color: var(--green);
@@ -465,10 +486,280 @@
     #transferZombieId { width: 100px; }
     #transferToAddress { flex: 1; min-width: 280px; }
 
+    /* Leaderboard styles */
+    .leaderboard-section { margin-top: 48px; }
+    .leaderboard-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--bg2);
+    }
+    .tab-btn:hover { border-color: var(--green); color: var(--green); }
+
+    .leaderboard-zombie-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      animation: cardIn 0.4s ease both;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 20px;
+    }
+    .leaderboard-zombie-card:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 20px var(--green-glow);
+    }
+    .leaderboard-rank {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--green);
+      min-width: 40px;
+      text-align: center;
+    }
+    .leaderboard-rank.gold { color: #ffd700; }
+    .leaderboard-rank.silver { color: #c0c0c0; }
+    .leaderboard-rank.bronze { color: #cd7f32; }
+    .leaderboard-avatar {
+      font-size: 2rem;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .leaderboard-info {
+      flex: 1;
+    }
+    .leaderboard-name {
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .leaderboard-owner {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .leaderboard-stats {
+      display: flex;
+      gap: 16px;
+    }
+    .leaderboard-stat {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+    .leaderboard-stat-label {
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
     @media (max-width: 600px) {
       header, main, footer { padding-left: 20px; padding-right: 20px; }
       #txStatus { padding-left: 20px; }
       .logo h1 { font-size: 2.2rem; }
+      .leaderboard-zombie-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      .leaderboard-stats { justify-content: center; }
+    }
+
+    /* Marketplace styles */
+    .marketplace-section { margin-top: 48px; }
+    .marketplace-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .market-tab-btn {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .market-tab-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--bg2);
+    }
+    .market-tab-btn:hover { border-color: var(--green); color: var(--green); }
+
+    .marketplace-zombie-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      animation: cardIn 0.4s ease both;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 20px;
+    }
+    .marketplace-zombie-card:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 20px var(--green-glow);
+    }
+    .marketplace-zombie-card.selling {
+      border-color: #ff6b00;
+    }
+    .marketplace-zombie-card.selling:hover {
+      box-shadow: 0 0 20px rgba(255,107,0,0.4);
+    }
+
+    .marketplace-avatar {
+      font-size: 2rem;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .marketplace-info {
+      flex: 1;
+    }
+    .marketplace-name {
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .marketplace-owner {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .marketplace-price {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    .marketplace-stats {
+      display: flex;
+      gap: 16px;
+    }
+    .marketplace-stat {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+    .marketplace-stat-label {
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .marketplace-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .marketplace-btn {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border: 1px solid var(--green);
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .marketplace-btn:hover {
+      background: var(--green);
+      color: var(--bg);
+    }
+    .marketplace-btn.sell {
+      border-color: #ff6b00;
+      color: #ff6b00;
+    }
+    .marketplace-btn.sell:hover {
+      background: #ff6b00;
+      color: var(--bg);
+    }
+
+    .sell-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-top: 20px;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    }
+    .sell-form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .sell-form input {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      flex: 1;
+    }
+    .sell-form input:focus {
+      border-color: var(--green);
+    }
+    .sell-form input::placeholder { color: var(--muted); }
+    .sell-form label {
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      color: var(--text);
+      min-width: 80px;
+    }
+
+    @media (max-width: 600px) {
+      .marketplace-zombie-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      .marketplace-stats { justify-content: center; }
+      .sell-form-row { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -495,6 +786,8 @@
       <button class="btn showZombieButton">⚔ Show Army</button>
       <button class="btn createzombieButton">☣ Raise Zombie</button>
       <button class="btn btn-danger levelupButton">⬆ Level Up</button>
+      <button class="btn" id="dashboardButton">☠ Zombie Dashboard</button>
+      <button class="btn" id="connectWalletButton">🔗 Connect Wallet</button>
     </div>
 
     <div class="section-label">Your Zombie Horde</div>
@@ -513,10 +806,39 @@
         <button type="button" class="btn" id="transferZombieBtn">Transfer Zombie</button>
       </div>
     </div>
+
+    <div class="leaderboard-section" id="leaderboardSection" style="display: none;">
+      <div class="section-label">Zombie Leaderboard</div>
+      <div class="leaderboard-tabs">
+        <button class="tab-btn active" data-tab="level">By Level</button>
+        <button class="tab-btn" data-tab="wins">By Wins</button>
+      </div>
+      <div id="leaderboard">
+        <div class="empty-state">
+          <span class="trophy">🏆</span>
+          <p>Loading leaderboard...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="marketplace-section" id="marketplaceSection" style="display: none;">
+      <div class="section-label">Zombie Marketplace</div>
+      <div class="marketplace-tabs">
+        <button class="market-tab-btn active" data-tab="browse">Browse Market</button>
+        <button class="market-tab-btn" data-tab="listings">My Listings</button>
+        <button class="market-tab-btn" data-tab="sell">Sell Zombie</button>
+      </div>
+      <div id="marketplace">
+        <div class="empty-state">
+          <span class="shop">🛒</span>
+          <p>Loading marketplace...</p>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer>
-    <span>CryptoZombies DApp &copy; 2024</span>
+    <span>CryptoZombies DApp &copy; 2026</span>
     <div class="net-indicator">
       <div class="net-dot" id="netDot"></div>
       <span id="netLabel">Connecting...</span>
@@ -557,7 +879,7 @@
         userAccount.slice(0,6) + '…' + userAccount.slice(-4);
       document.getElementById('netLabel').textContent = 'Connected';
 
-      var cryptoZombiesAddress = "0x84B9c0FC8C87882f42D0b22CaFD5ECa190550983";
+      var cryptoZombiesAddress = "0xDA92FbAd20Cb70c650284f0A5729AE602645A1de";
       cryptoZombies = new web3.eth.Contract(cryptoZombiesABI, cryptoZombiesAddress);
 
       cryptoZombies.events.Transfer({ filter: { _to: userAccount } })
@@ -568,7 +890,7 @@
       getZombiesByOwner(userAccount).then(displayZombies);
     }
 
-    function displayZombies(ids) {
+  function displayZombies(ids) {
       const container = $("#zombies");
       container.empty();
       if (!ids || ids.length === 0) {
@@ -576,17 +898,11 @@
         return;
       }
       ids.forEach((id, i) => {
-        container.on('click', '.zombie-card', function () {
-  const id = $(this).data('id');
-  selectedZombieId = id;
-  setStatus("Selected zombie #" + id);
-  $('.zombie-card').removeClass('selected');
-  $(this).addClass('selected');
-});
-        getZombieDetails(id).then(function(zombie) {
+        const capturedId = id;
+        getZombieDetails(capturedId).then(function(zombie) {
           container.append(`
             <div class="zombie-card"
-                 data-id="${id}"
+                 data-id="${capturedId}"
                  style="animation-delay:${i * 0.07}s">
               <div class="zombie-dna-bar"></div>
               <div class="zombie-inner">
@@ -594,6 +910,10 @@
                 <div class="zombie-avatar">${zombieEmoji(zombie.dna)}</div>
                 <div class="zombie-name">${zombie.name}</div>
                 <div class="zombie-stats">
+                  <div class="stat">
+                    <div class="stat-label">Zombie ID</div>
+                    <div class="stat-value">#${capturedId}</div>
+                  </div>
                   <div class="stat wins">
                     <div class="stat-label">Wins</div>
                     <div class="stat-value">${zombie.winCount}</div>
@@ -607,12 +927,16 @@
                     <div class="stat-value">${zombie.dna.toString().slice(0,8)}…${zombie.dna.toString().slice(-4)}</div>
                   </div>
                 </div>
+                <div class="zombie-actions">
+                  <button type="button" onclick="event.stopPropagation(); deleteZombie(${capturedId})" class="btn btn-small delete-zombie-btn" data-id="${capturedId}">
+                    🗑 Delete
+                  </button>
+                </div>
               </div>
             </div>`);
         });
       });
     }
-
     function createRandomZombie(name) {
       setStatus("Raising " + name + " from the grave…");
       return cryptoZombies.methods.createRandomZombie(name)
@@ -660,27 +984,320 @@
       }
     }
 
+    async function deleteZombie(id) {
+      if (!cryptoZombies || !userAccount) {
+        setStatus("Wallet not connected or contract not loaded.", true);
+        return;
+      }
+      const burnAddress = "0x000000000000000000000000000000000000dEaD";
+      setStatus("Deleting zombie #" + id + "…");
+      try {
+        await cryptoZombies.methods.transferFrom(userAccount, burnAddress, id)
+          .send({ from: userAccount });
+        setStatus("✓ Zombie #" + id + " deleted!");
+        getZombiesByOwner(userAccount).then(displayZombies);
+      } catch (err) {
+        setStatus("Delete failed: " + (err.message || err), true);
+      }
+    }
+
     function getZombieDetails(id) { return cryptoZombies.methods.zombies(id).call(); }
     function getZombiesByOwner(owner) { return cryptoZombies.methods.getZombiesByOwner(owner).call(); }
 
-    window.addEventListener('load', async () => {
-      if (window.ethereum) {
-        window.web3 = new Web3(ethereum);
-        try {
-          const accounts = await ethereum.enable();
-          userAccount = accounts[0];
-          startApp();
-        } catch(e) { setStatus("Wallet connection denied.", true); }
-      } else if (window.web3) {
-        window.web3 = new Web3(web3.currentProvider);
-        userAccount = web3.eth.accounts[0];
-        startApp();
-      } else {
-        setStatus("No Ethereum wallet detected. Install MetaMask!", true);
-        document.getElementById('netDot').style.background = '#ff2040';
-        document.getElementById('netLabel').textContent = 'No Wallet';
+    // Leaderboard functions
+    async function displayLeaderboard(type = 'level') {
+      const container = $("#leaderboard");
+      container.empty();
+      
+      try {
+        setStatus("Loading leaderboard...");
+        let topZombieIds;
+        
+        if (type === 'level') {
+          topZombieIds = await cryptoZombies.methods.getTopZombiesByLevel(10).call();
+        } else if (type === 'wins') {
+          topZombieIds = await cryptoZombies.methods.getTopZombiesByWins(10).call();
+        }
+        
+        if (!topZombieIds || topZombieIds.length === 0) {
+          container.html('<div class="empty-state"><span class="trophy">🏆</span><p>No zombies found yet.</p></div>');
+          setStatus("Leaderboard loaded.");
+          return;
+        }
+        
+        for (let i = 0; i < topZombieIds.length; i++) {
+          const id = topZombieIds[i];
+          if (id == 0 && i > 0) break; // Stop if we hit default values
+          
+          const zombie = await getZombieDetails(id);
+          const owner = await cryptoZombies.methods.zombieToOwner(id).call();
+          
+          let rankClass = '';
+          if (i === 0) rankClass = 'gold';
+          else if (i === 1) rankClass = 'silver';
+          else if (i === 2) rankClass = 'bronze';
+          
+          container.append(`
+            <div class="leaderboard-zombie-card" style="animation-delay:${i * 0.1}s">
+              <div class="leaderboard-rank ${rankClass}">#${i + 1}</div>
+              <div class="leaderboard-avatar">${zombieEmoji(zombie.dna)}</div>
+              <div class="leaderboard-info">
+                <div class="leaderboard-name">${zombie.name}</div>
+                <div class="leaderboard-owner">Owner: ${owner.slice(0,6)}…${owner.slice(-4)}</div>
+                <div class="leaderboard-stats">
+                  <div class="leaderboard-stat">
+                    <span class="leaderboard-stat-label">LVL</span>${zombie.level}
+                  </div>
+                  <div class="leaderboard-stat">
+                    <span class="leaderboard-stat-label">Wins</span>${zombie.winCount}
+                  </div>
+                  <div class="leaderboard-stat">
+                    <span class="leaderboard-stat-label">Losses</span>${zombie.lossCount}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `);
+        }
+        
+        setStatus("Leaderboard loaded.");
+      } catch (error) {
+        console.error("Leaderboard error:", error);
+        container.html('<div class="empty-state"><span class="trophy">🏆</span><p>Failed to load leaderboard.</p></div>');
+        setStatus("Failed to load leaderboard.", true);
       }
-    });
+    }
+
+    // Marketplace functions
+    async function displayMarketplace(type = 'browse') {
+      const container = $("#marketplace");
+      container.empty();
+
+      try {
+        setStatus("Loading marketplace...");
+
+        if (type === 'browse') {
+          await displayMarketListings();
+        } else if (type === 'listings') {
+          await displayMyListings();
+        } else if (type === 'sell') {
+          await displaySellForm();
+        }
+
+        setStatus("Marketplace loaded.");
+      } catch (error) {
+        console.error("Marketplace error:", error);
+        container.html('<div class="empty-state"><span class="shop">🛒</span><p>Failed to load marketplace.</p></div>');
+        setStatus("Failed to load marketplace.", true);
+      }
+    }
+
+    async function displayMarketListings() {
+      const container = $("#marketplace");
+      const activeListings = await cryptoZombies.methods.getActiveListings().call();
+
+      if (!activeListings || activeListings.length === 0) {
+        container.html('<div class="empty-state"><span class="shop">🛒</span><p>No zombies for sale yet.</p></div>');
+        return;
+      }
+
+      for (let i = 0; i < activeListings.length; i++) {
+        const zombieId = activeListings[i];
+        if (zombieId == 0) continue;
+
+        const listing = await cryptoZombies.methods.getListing(zombieId).call();
+        if (!listing[3]) continue; // Not active
+
+        const zombie = await getZombieDetails(zombieId);
+
+        container.append(`
+          <div class="marketplace-zombie-card" style="animation-delay:${i * 0.1}s">
+            <div class="marketplace-avatar">${zombieEmoji(zombie.dna)}</div>
+            <div class="marketplace-info">
+              <div class="marketplace-name">${zombie.name}</div>
+              <div class="marketplace-owner">Seller: ${listing[1].slice(0,6)}…${listing[1].slice(-4)}</div>
+              <div class="marketplace-price">${web3.utils.fromWei(listing[2], 'ether')} ETH</div>
+              <div class="marketplace-stats">
+                <div class="marketplace-stat">
+                  <span class="marketplace-stat-label">LVL</span>${zombie.level}
+                </div>
+                <div class="marketplace-stat">
+                  <span class="marketplace-stat-label">Wins</span>${zombie.winCount}
+                </div>
+                <div class="marketplace-stat">
+                  <span class="marketplace-stat-label">Losses</span>${zombie.lossCount}
+                </div>
+              </div>
+            </div>
+            <div class="marketplace-actions">
+              <button class="marketplace-btn" onclick="buyZombie(${zombieId}, '${listing[2]}')">Buy Zombie</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    async function displayMyListings() {
+      const container = $("#marketplace");
+      const myZombies = await getZombiesByOwner(userAccount);
+
+      if (!myZombies || myZombies.length === 0) {
+        container.html('<div class="empty-state"><span class="shop">🛒</span><p>You don\'t own any zombies.</p></div>');
+        return;
+      }
+
+      let hasListings = false;
+      for (let i = 0; i < myZombies.length; i++) {
+        const zombieId = myZombies[i];
+        const listing = await cryptoZombies.methods.getListing(zombieId).call();
+
+        if (listing[3]) { // Active listing
+          hasListings = true;
+          const zombie = await getZombieDetails(zombieId);
+
+          container.append(`
+            <div class="marketplace-zombie-card selling" style="animation-delay:${i * 0.1}s">
+              <div class="marketplace-avatar">${zombieEmoji(zombie.dna)}</div>
+              <div class="marketplace-info">
+                <div class="marketplace-name">${zombie.name}</div>
+                <div class="marketplace-price">${web3.utils.fromWei(listing[2], 'ether')} ETH</div>
+                <div class="marketplace-stats">
+                  <div class="marketplace-stat">
+                    <span class="marketplace-stat-label">LVL</span>${zombie.level}
+                  </div>
+                  <div class="marketplace-stat">
+                    <span class="marketplace-stat-label">Wins</span>${zombie.winCount}
+                  </div>
+                  <div class="marketplace-stat">
+                    <span class="marketplace-stat-label">Losses</span>${zombie.lossCount}
+                  </div>
+                </div>
+              </div>
+              <div class="marketplace-actions">
+                <button class="marketplace-btn sell" onclick="cancelListing(${zombieId})">Cancel Listing</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      if (!hasListings) {
+        container.html('<div class="empty-state"><span class="shop">🛒</span><p>You don\'t have any active listings.</p></div>');
+      }
+    }
+
+    async function displaySellForm() {
+      const container = $("#marketplace");
+      const myZombies = await getZombiesByOwner(userAccount);
+
+      if (!myZombies || myZombies.length === 0) {
+        container.html('<div class="empty-state"><span class="shop">🛒</span><p>You don\'t own any zombies to sell.</p></div>');
+        return;
+      }
+
+      container.html(`
+        <div class="sell-form">
+          <div class="sell-form-row">
+            <label for="sellZombieId">Zombie ID:</label>
+            <input id="sellZombieId" type="number" placeholder="Enter zombie ID" min="0" />
+          </div>
+          <div class="sell-form-row">
+            <label for="sellPrice">Price (ETH):</label>
+            <input id="sellPrice" type="number" placeholder="0.01" min="0.001" step="0.001" />
+          </div>
+          <div class="sell-form-row">
+            <button class="btn" onclick="listZombieForSale()">List for Sale</button>
+          </div>
+        </div>
+      `);
+
+      // Populate zombie ID dropdown or show available zombies
+      const zombieSelect = document.getElementById('sellZombieId');
+      for (let i = 0; i < myZombies.length; i++) {
+        const zombieId = myZombies[i];
+        const listing = await cryptoZombies.methods.getListing(zombieId).call();
+        if (!listing[3]) { // Not already listed
+          const zombie = await getZombieDetails(zombieId);
+          // Just show placeholder for now, user can enter ID manually
+        }
+      }
+    }
+
+    // Global functions for button clicks
+    async function buyZombie(zombieId, price) {
+      try {
+        setStatus("Purchasing zombie...");
+        await cryptoZombies.methods.buyZombie(zombieId).send({
+          from: userAccount,
+          value: price
+        });
+        setStatus("✓ Zombie purchased successfully!");
+        displayMarketplace('browse');
+        getZombiesByOwner(userAccount).then(displayZombies);
+      } catch (error) {
+        setStatus("Purchase failed: " + (error.message || error), true);
+      }
+    }
+
+    async function cancelListing(zombieId) {
+      try {
+        setStatus("Canceling listing...");
+        await cryptoZombies.methods.cancelListing(zombieId).send({ from: userAccount });
+        setStatus("✓ Listing cancelled!");
+        displayMarketplace('listings');
+      } catch (error) {
+        setStatus("Cancel failed: " + (error.message || error), true);
+      }
+    }
+
+    async function listZombieForSale() {
+      const zombieId = document.getElementById('sellZombieId').value.trim();
+      const price = document.getElementById('sellPrice').value.trim();
+
+      if (!zombieId) {
+        setStatus("Please enter a zombie ID.", true);
+        return;
+      }
+      if (!price || parseFloat(price) <= 0) {
+        setStatus("Please enter a valid price.", true);
+        return;
+      }
+
+      try {
+        setStatus("Listing zombie for sale...");
+        const priceWei = web3.utils.toWei(price, 'ether');
+        await cryptoZombies.methods.listZombie(zombieId, priceWei).send({ from: userAccount });
+        setStatus("✓ Zombie listed for sale!");
+        document.getElementById('sellZombieId').value = '';
+        document.getElementById('sellPrice').value = '';
+        displayMarketplace('listings');
+      } catch (error) {
+        setStatus("Listing failed: " + (error.message || error), true);
+      }
+    }
+
+    window.addEventListener('load', async () => {
+  if (window.ethereum) {
+    window.web3 = new Web3(window.ethereum);
+    try {
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      userAccount = accounts[0];
+      startApp();
+    } catch (e) {
+      setStatus("Wallet connection denied.", true);
+      console.error(e);
+    }
+  } else if (window.web3) {
+    window.web3 = new Web3(web3.currentProvider);
+    const accounts = await web3.eth.getAccounts();
+    userAccount = accounts[0];
+    startApp();
+  } else {
+    setStatus("No Ethereum wallet detected. Install MetaMask!", true);
+    document.getElementById('netDot').style.background = '#ff2040';
+    document.getElementById('netLabel').textContent = 'No Wallet';
+  }
+});
 
     if (typeof ethereum !== 'undefined') {
       ethereum.on('accountsChanged', () => window.location.reload());
@@ -691,7 +1308,10 @@
       setStatus("Loading your horde…");
       getZombiesByOwner(userAccount).then(displayZombies);
     });
-
+    document.getElementById('dashboardButton').addEventListener('click', () => {
+      setStatus("Loading zombie dashboard…");
+      showZombieDashboard();
+    });
     document.querySelector('.createzombieButton').addEventListener('click', () => {
       document.getElementById('createModal').classList.add('open');
       document.getElementById('zombieName').focus();
@@ -720,8 +1340,88 @@
       }
       levelUp(selectedZombieId);
     });
-
+    document.getElementById('connectWalletButton').addEventListener('click', async () => {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        userAccount = accounts[0];
+        startApp();
+        setStatus("Wallet connected.");
+      } catch (e) {
+         setStatus("Wallet connection denied.", true);
+        console.error(e);
+        }
+    });
     document.getElementById('transferZombieBtn').addEventListener('click', transferZombie);
+
+    // Leaderboard event listeners
+    const leaderboardBtn = document.querySelector('.leaderboardButton');
+    if (leaderboardBtn) {
+      leaderboardBtn.addEventListener('click', () => {
+        const leaderboardSection = document.getElementById('leaderboardSection');
+        const isVisible = leaderboardSection.style.display !== 'none';
+        
+        if (isVisible) {
+          leaderboardSection.style.display = 'none';
+        } else {
+          leaderboardSection.style.display = 'block';
+          displayLeaderboard('level');
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const tab = e.target.dataset.tab;
+        
+        // Update active tab
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        // Load leaderboard data
+        displayLeaderboard(tab);
+      });
+    });
+
+    // Zombie card event listeners
+    document.addEventListener('click', function(e) {
+      const card = e.target.closest('.zombie-card');
+      if (card) {
+        const id = card.getAttribute('data-id');
+        selectedZombieId = parseInt(id);
+        setStatus("Selected zombie #" + id);
+        document.querySelectorAll('.zombie-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      }
+    });
+
+    // Marketplace event listeners
+    const marketplaceBtn = document.querySelector('.marketplaceButton');
+    if (marketplaceBtn) {
+      marketplaceBtn.addEventListener('click', () => {
+        const marketplaceSection = document.getElementById('marketplaceSection');
+        const isVisible = marketplaceSection.style.display !== 'none';
+        
+        if (isVisible) {
+          marketplaceSection.style.display = 'none';
+        } else {
+          marketplaceSection.style.display = 'block';
+          displayMarketplace('browse');
+        }
+      });
+    }
+
+    document.querySelectorAll('.market-tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const tab = e.target.dataset.tab;
+        
+        // Update active tab
+        document.querySelectorAll('.market-tab-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        // Load marketplace data
+        displayMarketplace(tab);
+      });
+    });
   </script>
 </body>
 </html>
